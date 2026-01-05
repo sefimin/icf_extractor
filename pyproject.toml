@@ -1,0 +1,28 @@
+[project]
+name = "icf_extractor"
+version = "0.1.0"
+description = "Clinical extraction pipeline"
+authors = [
+    {name = "Sefi Mintzer",email = "sefi.mintzer@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai (>=2.14.0,<3.0.0)",
+    "pandas (>=2.3.3,<3.0.0)",
+    "openpyxl (>=3.1.5,<4.0.0)",
+    "python-dotenv (>=1.2.1,<2.0.0)",
+    "pydantic (>=2.12.5,<3.0.0)",
+    "scikit-learn (>=1.8.0,<2.0.0)",
+    "streamlit (>=1.52.2,<2.0.0)",
+    "numpy (>=2.4.0,<3.0.0)",
+    "pypdf (>=6.5.0,<7.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [ { include = "icf_extractor" } ]

@@ -1,0 +1,35 @@
+.env
+.venv/
+__pycache__/
+data/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Python artifacts
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+
+# OS files
+.DS_Store
+
+# IDEs and editors
+.vscode/
+.idea/
+
+# Test and build
+.pytest_cache/
+.mypy_cache/
+.cache/
+dist/
+build/
+*.egg-info/
+
+# Coverage
+.coverage
+
