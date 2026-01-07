@@ -4,7 +4,7 @@ import re
 
 
 class Evaluator:
-    def __init__(self, ground_truth_dir="./data"):
+    def __init__(self, ground_truth_dir="../data"):
         self.gt_dir = ground_truth_dir
 
     def _normalize_title(self, text):
@@ -29,9 +29,15 @@ class Evaluator:
             # 1. Find the file (Case Insensitive)
             search_pattern = f"patient_{patient_id}_output".lower()
             
-            files = [f for f in os.listdir(self.gt_dir) 
-                     if search_pattern in f.lower() and f.lower().endswith(".xlsx")]
-            
+            files = [
+                f for f in os.listdir(self.gt_dir)
+                if (
+                    search_pattern in f.lower()
+                    and f.lower().endswith(".xlsx")
+                    and not f.startswith(("~$", "."))
+                )
+            ]
+                        
             if not files:
                 print(f"Warning: No GT file found containing '{search_pattern}'")
                 return [] # Return empty list, not set
@@ -72,27 +78,23 @@ class Evaluator:
 
     def calculate_metrics(self, patient_id, predicted_code_title_dict):
         '''predicted_code_title_dict is a dictionary with key as code and title as value.'''
-        # TODO stopped here
         gt_list = self.get_ground_truth(patient_id)
         
         # Prepare Predictions
-        # We need a reverse lookup for title matching: { normalized_title: [code1, code2] }
+        # We need a reverse lookup for title matching: { normalized_title: code }
         pred_codes = set(predicted_code_title_dict.keys())
         pred_title_map = {}
         
         for p_code, p_title in predicted_code_title_dict.items():
             norm_title = self._normalize_title(p_title)
             if norm_title:
-                if norm_title not in pred_title_map:
-                    pred_title_map[norm_title] = []
-                pred_title_map[norm_title].append(p_code)
+                pred_title_map[norm_title] = p_code
 
         # Trackers
         matched_gt_indices = set() # Indices of GT items we successfully found
         matched_pred_codes = set() # Codes from our prediction that we "used" for a match
 
         # --- MATCHING LOGIC ---
-        
         for i, gt_item in enumerate(gt_list):
             gt_code = gt_item['code']
             gt_title = gt_item['title']
@@ -105,7 +107,7 @@ class Evaluator:
                 matched_pred_codes.add(gt_code)
                 match_found = True
             
-            # 2. If no code match, try FUZZY TITLE Match
+            # 2. If no code match, try  TITLE Match
             if not match_found and gt_title:
                 norm_gt_title = self._normalize_title(gt_title)
                 
@@ -113,8 +115,7 @@ class Evaluator:
                 if norm_gt_title in pred_title_map:
                     matched_gt_indices.add(i)
                     # Mark the predicted code associated with this title as "used"
-                    # We take the first code that maps to this title
-                    found_pred_code = pred_title_map[norm_gt_title][0]
+                    found_pred_code = pred_title_map[norm_gt_title]
                     matched_pred_codes.add(found_pred_code)
                     match_found = True
 

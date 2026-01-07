@@ -6,7 +6,7 @@ from src.config import API_KEY, VECTOR_DB_PATH, EMBEDDING_MODEL, get_llm
 from src.build_index import get_existing_icf_index 
 
 
-def get_retriever(k=10):
+def get_retriever(k=7):
     """Returns the Vector Store interface"""
 
     vector_db = get_existing_icf_index()
@@ -60,15 +60,19 @@ def search_candidates(retriever, english_query, hebrew_context):
 def search_candidates_for_patient(input_df, retriever, patient_index, max_values=None):
     """Searches the ICF Vector DB for candidates matching the English queries for a given patient
     using the patient index in the input dataframe.
-    If max_values is provided, limits the number of queries processed to that number."""
+    If max_values is provided, limits the number of rows processed to that number."""
     results_md = []
+    try:
+        patient_generated_queries = input_df['Generated Queries'].values[patient_index]
+    except (KeyError, IndexError, TypeError):
+        return results_md
 
     # If max_values is None, use the full length of the dataframe
     # Otherwise, use the provided number
-    limit = len(input_df) if max_values is None else max_values
+    limit = len(patient_generated_queries) if max_values is None else max_values
 
     # Iterate over the generated queries for the specified patient
-    for q in input_df['Generated Queries'].values[patient_index][:limit]:
+    for q in patient_generated_queries[:limit]:
         # print(f"Querying for: {q['english_query'], q['hebrew_context']}")
         candidates_dict = search_candidates(retriever, q['english_query'], q['hebrew_context'])
 

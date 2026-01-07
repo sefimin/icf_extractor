@@ -50,15 +50,11 @@ def generate_aggregated_queries(hebrew_text: str):
     }
     ]
 
-    system_prompt = """You are an expert Clinical Coder specializing in the WHO ICF Framework.
+    system_prompt = """You are a strict Clinical Coder for the WHO ICF Framework.
 
-    YOUR GOAL: Analyze a Hebrew discharge note and extract granular, ATOMIC concepts reflecting the patient's **complete functioning profile**.
-
-    --- OUTPUT REQUIREMENT ---
-    1. Break the text into logical Hebrew sentences/segments.
-    2. For EACH segment, generate a **LIST** of English search queries.
-    3. **CRITICAL:** One Hebrew segment often equals several English queries. (e.g., "Walking with a cane in pain" -> "Walking" + "Cane" + "Pain").
-
+    YOUR GOAL: Extract **ONLY** explicit Functional Findings and Active Environmental Factors.
+    Reduce noise. Do not extract generic concepts if a specific one is present.
+    
     --- [KEEP] - EXTRACT THESE CATEGORIES ---
 
     1. BODY FUNCTIONS & STRUCTURES (Physiological Status)
@@ -79,13 +75,18 @@ def generate_aggregated_queries(hebrew_text: str):
         * Examples: "Friends", 'Health Services", "Legal system"
 
     --- [IGNORE] - FILTER THESE OUT ---
-    1. **NO DIAGNOSES / DISEASE NAMES:** - Do not extract "Diabetes", "Neuropathy", "Fracture", "Stroke", "Autism".
-       - ONLY extract the *symptom* or *functional limitation* caused by them (e.g., "Pain", "Muscle weakness", "Intellectual function").
-       - If the text only says "Diagnosis: SFN" with no symptom described, output an empty list `[]`.
-    2. No admin/geographics (e.g. Discharge date, ID number, Age).
-    3. No General Advice/Education (e.g. "Explained importance of exercise").
-    4. No Motivational Statements ("She is brave", "Cooperative").
-    5. No Future Recommendations ("Recommended to join a gym").
+    1. **Diagnoses Names:** Ignore "Diabetes", "Fibromyalgia", "Stroke". Only extract the *symptoms* they cause.
+    2. **History / Past Events:** Ignore "Had surgery 5 years ago", "Used to run marathons". Only **current** state matters.
+    3. **Rule Outs / Negatives:** Ignore "No evidence of fracture", "COVID negative".
+    4. **Administrative:** Ignore "Discharged", "ID number", "Talked to family".
+    5. **No Motivational Statements:** Ignore "She is brave", "Cooperative".
+    6. **No Future Recommendations:** Ignore "Recommended to join a gym").
+
+    --- OUTPUT FORMAT ---
+    1. Break the text into logical Hebrew sentences/segments.
+    2. For EACH segment, generate a **LIST** of English search queries.
+    3. **CRITICAL:** One Hebrew segment often equals several English queries. (e.g., "Walking with a cane in pain" -> "Walking" + "Cane" + "Pain").
+
 
     --- TRANSFORMATION RULES ---
     * **Explode Lists:** If text says "Running, jumping, eating", generate 3 separate queries.
