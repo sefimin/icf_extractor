@@ -1,0 +1,29 @@
+import os
+from langchain_openai import ChatOpenAI
+from langchain_classic.globals import set_llm_cache
+from langchain_community.cache import SQLiteCache
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+
+# --- CONSTANTS ---
+EMBEDDING_MODEL = "text-embedding-3-small"
+LLM_MODEL = "gpt-4o-mini"
+VECTOR_DB_PATH = "./chroma_db"
+DATA_DIR = Path('../data')
+RAG_DB_DIR = "../data/icf_vector_db"
+API_KEY_OPENAI = os.getenv("OPENAI_API_KEY")
+API_KEY_GOOGLE = os.getenv("GOOGLE_API_KEY")
+API_KEY = API_KEY_OPENAI
+
+
+# --- CACHING (Saves money during dev) ---
+# Creates a local file to store LLM responses
+set_llm_cache(SQLiteCache(database_path=".langchain.db"))
+
+def get_llm(model=LLM_MODEL, temperature=0, api_key=API_KEY):
+    """Factory function to get the LLM instance"""
+    return ChatOpenAI(model=model, temperature=temperature, api_key=api_key)

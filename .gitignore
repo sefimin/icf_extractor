@@ -10,6 +10,8 @@ notebooks/.ipynb_checkpoints/
 # Vector db
 icf_vector_db/
 notebooks/icf_vector_db/
+notebooks/chroma_db/
+notebooks/.langchain.db
 
 # Python artifacts
 *.pyc
