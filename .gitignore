@@ -5,6 +5,11 @@ data/
 
 # Notebook checkpoints
 .ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# Vector db
+icf_vector_db/
+notebooks/icf_vector_db/
 
 # Python artifacts
 *.pyc
@@ -32,4 +37,7 @@ build/
 
 # Coverage
 .coverage
+
+# Internal use
+prompts/
 
