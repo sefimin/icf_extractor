@@ -24,7 +24,7 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
     
     example_input = """
     TARGET CONCEPT (Query): Difficulty walking long distances
-    EVIDENCE (Hebrew): "המטופל מתהלך עצמאית בבית, אך מתקשה מאוד בהליכה למרחקים ארוכים מחוץ לבית."
+    CONTEXT (Hebrew): "המטופל מתהלך עצמאית בבית, אך מתקשה מאוד בהליכה למרחקים ארוכים מחוץ לבית."
     
     CANDIDATES:
     ID: d450
@@ -46,6 +46,11 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
     Title: Walking short distances
     Hierarchy: Activities and participation > Mobility > Walking and moving > Walking
     Definition: Walking for less than a kilometre, such as walking around rooms or hallways.
+
+    ID: d6403
+    Title: Using household appliances
+    Hierarchy: Activities and participation > Domestic life > Household tasks > Doing housework
+    Definition: Using all kinds of household appliances, such as washing machines, driers, irons, vacuum cleaners and dishwashers.
     """
     
     example_output = json.dumps({
@@ -69,30 +74,39 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
                 "is_relevant": True
             },
             {
-                "code": "d4500", 
+                "code": "d6403", 
                 "title": "Walking short distances",
                 "reasoning": "Not relevant to the query. Although the Hebrew context is talking about patient being independent at home (short distances), the query is only about difficulty with long distances.",
+                "is_relevant": False
+            },
+            {
+                "code": "d4500", 
+                "title": "Using household appliances",
+                "reasoning": "Even though it can be implied that the patient uses household appliances, it is not written explicitly. So this is NOT a relevant code.",
                 "is_relevant": False
             }
         ]
     })
 
     # 3. Build the Prompt
-    system_text = """You are an expert Clinical Coder for the WHO ICF.
+    system_text = """You are a strict QA Validator for Medical Coding.
     
-    YOUR TASK:
-    Determine which Candidate Codes accurately represent the 'Target Concept' (English Query) based on the 'Evidence' (original Hebrew text used as context).
-    Be very strict and literal in your judgements. Ignore codes that are not EXACTLY described by the query in the specific context.
+    YOUR GOAL: 
+    Filter the list of Candidate Codes. Select ONLY those that form a perfect "Triangle of Match":
+    1. **Query Match:** The Code Definition matches the English Target Concept.
+    2. **Evidence Match:** The Hebrew Text (the context) explicitly supports this concept.
+    3. **Scope Match:** The Code is not more specific than the Evidence.
+    
+    Be very strict and literal in your judgements. Ignore codes that are not EXACTLY described by the query in this specific context.
 
     --- RULES ---
     1. THINK FIRST: You must explain your reasoning *before* deciding True/False.
-    2. STRICT RELEVANCE: The Code's definition must match the **Target Concept** (English Query).
+    2. STRICT RELEVANCE: The Code's definition must match the **Target Concept** (English Query), as it is interepeted using the context (in Hebrew).
     3. HIERARCHY: Keep both relevant Parents and relevant Children.
     4. NEGATIVE LOGIC:
-       - Reject codes that are NOT mentioned in the text (e.g. Running).
-       - Reject codes that are too specific - for example, reject "Walking on different surfaces" if the query is only about "Walking".
-       - Reject codes where they are mentioned in the Hebrew context but not in the query. Codes should match the query (target concept) ONLY, Hebrew text is only used for context.
-    5. NOISE HANDLING: If target concept does not appear in the Hebrew text at all, or if it's not a relevant concept (noise), reject all candidates (return empty list).
+        - **REJECT HALLUCINATIONS:** If the code implies details (e.g., "Walking on ice", "Pain in hand") that are NOT in the Hebrew text, REJECT it.
+        - **REJECT WRONG FOCUS:** If Query is "Pain" (Function) and Candidate is "Leg" (Anatomy/Structure), REJECT the Structure.
+        - **REJECT OVER-SPECIFICITY:** If the text says "Difficulty Moving" (General), reject "Difficulty Moving Hand" (Specific) unless the hand is explicitly mentioned as the cause.
     """
 
     # Combine into template
@@ -100,7 +114,7 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
         ("system", system_text),
         ("human", "{example_input}"),
         ("ai", "{example_output}"),
-        ("human", "TARGET CONCEPT (Query): {query}\nEVIDENCE (Hebrew): \"{hebrew}\"\n\nCANDIDATES:\n{candidates}\n\nSelect relevant codes:")
+        ("human", "TARGET CONCEPT (Query): {query}\CONTEXT (Hebrew): \"{hebrew}\"\n\nCANDIDATES:\n{candidates}\n\nSelect relevant codes:")
     ])
 
     # 4. Execute
@@ -120,3 +134,30 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
     except Exception as e:
         print(f"Validation Error: {e}")
         return []
+
+def validate_candidates_for_patient(patient_candidates_md, max_values=None):
+    patient_validated_codes = []
+
+    # If max_values is None, use the full length of the dataframe
+    # Otherwise, use the provided number
+    limit = len(patient_candidates_md) if (max_values is None) else min(len(patient_candidates_md), max_values)
+
+    # Iterate over the generated queries for the specified patient
+    for cand in patient_candidates_md[:limit]:
+        val_codes = validate_candidates(cand['hebrew_context'], cand['english_query'], cand['candidates'])
+        patient_validated_codes.append(val_codes)
+
+    return patient_validated_codes
+
+
+def dedupe_validated_codes(validated_results_per_query):
+    # Take all validated codes, deduplicate by code, output a list of codes and titles
+    unique_codes_dict = {}
+    
+    for validation_result_list in validated_results_per_query:
+        for vr in validation_result_list:
+            if vr.code not in unique_codes_dict:
+                unique_codes_dict[vr.code] = vr.title
+
+    # unique_codes = list(set(unique_codes_dict.keys()))
+    return unique_codes_dict

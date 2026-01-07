@@ -21,15 +21,14 @@ def generate_aggregated_queries(hebrew_text: str):
     # --- FEW SHOT EXAMPLES (As refined previously) ---
     examples = examples = [
     {
-        "input": "כאבי גב תחתון המקרינים לרגל שמאל. מתקשה במעברים מישיבה לעמידה. מאובחנת עם פיברומיאלגיה. ניהלנו שיחה על המשך הטיפול.",
+        "input": "כאבי גב תחתון המקרינים לרגל שמאל. מתקשה במעברים מישיבה לעמידה. מאובחנת עם פיברומיאלגיה. בנה תומך בה..",
         "output": json.dumps({
             "segments": [
                 {
                     "hebrew_text": "כאבי גב תחתון המקרינים לרגל שמאל.",
                     "english_queries": [
-                        "Sensation of pain",                         
-                        "Pain in lower back",                        
-                        "Pain in left leg"                    
+                        "Pain in back",
+                        "Radiating pain in lower limb"                 
                     ]
                 },
                 {
@@ -43,8 +42,8 @@ def generate_aggregated_queries(hebrew_text: str):
                     "english_queries": []
                 },
                 {
-                    "hebrew_text": "ניהלנו שיחה על המשך הטיפול",
-                    "english_queries": []
+                    "hebrew_text": "בנה תומך בה",
+                    "english_queries": ["Immediate family support"]
                 }
             ]
         })
