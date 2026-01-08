@@ -12,8 +12,8 @@ Preferred setup (macOS Homebrew Python 3.11):
 
 1. clone repo
 ```bash
-git clone [https://github.com/yourusername/icf-extractor.git](https://github.com/yourusername/icf-extractor.git)
-cd icf-extractor
+git clone https://github.com/sefimin/icf_extractor.git
+cd icf_extractor
 ```
 
 2. Ensure Homebrew Python 3.11 is installed:
