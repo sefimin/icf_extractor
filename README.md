@@ -28,9 +28,9 @@ brew install python@3.11
 ./scripts/setup_poetry_env.sh
 ```
 
-This script uses the Homebrew Python binary at `$(brew --prefix python@3.11)/bin/python3.11` and then runs `poetry env use` followed by `poetry install`.
+This script uses the Homebrew Python binary at `$(brew --prefix python@3.11)/bin/python3.11` and then runs `poetry env use` followed by `poetry install --no-root`.
 
-4. Place the required data files in the `data/` folder (this repo does not include them):
+4. Create the folder `data/`, Place the required data files in the folder (this repo does not include them):
    - `Input_discharge_note.xlsx`
    - `ICF_Code_vocabulary.xlsx`
    - `ICF_WHO manual 1.pdf`
@@ -42,8 +42,8 @@ Manual alternative (if not using the script):
 PYTHON_BIN="$(brew --prefix python@3.11)/bin/python3.11"
 $PYTHON_BIN -m pip install --user poetry    # if poetry missing
 poetry env use "$PYTHON_BIN"
-poetry install
-```
+poetry install --no-root
+``` 
 
 5. Create a .env file in the root directory with your api key.
 place `OPENAI_API_KEY` and other secrets in a local `.env` file (or export as environment variables). Do not commit `.env`.

@@ -32,6 +32,6 @@ echo "Configuring poetry to use $PYTHON_BIN for this project..."
 poetry env use "$PYTHON_BIN"
 
 echo "Installing project dependencies from pyproject.toml..."
-poetry install
+poetry install --no-root
 
 echo "Done. To activate the Poetry shell run: poetry shell"
