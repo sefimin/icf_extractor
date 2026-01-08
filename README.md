@@ -83,16 +83,21 @@ icf_extractor/
 ├─ .env.example                   # Example env var file (no secrets)
 ├─ scripts/
 │  └─ setup_poetry_env.sh          # Poetry setup helper (macOS)
-├─ data/
-│  ├─ Input_discharge_note.xlsx    # Patient notes (input)
-│  ├─ ICF_Code_vocabulary.xlsx     # ICF code list (input)
-│  ├─ ICF_WHO manual 1.pdf         # ICF manual (input)
-│  ├─ patient_*_output*.xlsx       # Ground-truth labels (input)
-│  ├─ merged_defs.pkl              # Parsed/merged definitions (generated)
-│  └─ icf_vector_db/               # Vector index (generated)
+├─ data/                           # Input files and generated artifacts (not tracked)
 ├─ notebooks/                      # Exploration and analysis notebooks
 ├─ src/                            # Pipeline + retrieval + evaluation code
-└─ prompts/                        # Prompt references (internal)
+│  ├─ __init__.py                   # Package marker
+│  ├─ build_index.py                # Index building and merged defs generation
+│  ├─ config.py                     # Global config (models, paths, API keys)
+│  ├─ data_loader.py                # Load/parse PDF + Excel sources
+│  ├─ evaluator.py                  # Precision/recall/F1 evaluation
+│  ├─ icf_codes_retriever.py        # Candidate retrieval over vector DB
+│  ├─ icf_codes_validator.py        # LLM-based candidate validation
+│  ├─ llm_client.py                 # LLM client interface + OpenAI impl
+│  ├─ models.py                     # Pydantic schemas
+│  ├─ pipeline.py                   # End-to-end orchestration
+│  ├─ query_generator.py            # Hebrew note -> English queries
+│  └─ rag_utils.py                  # RAG text construction helpers
 ```
 
 ---
