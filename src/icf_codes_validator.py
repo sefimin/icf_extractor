@@ -107,6 +107,8 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
         - **REJECT HALLUCINATIONS:** If the code implies details (e.g., "Walking on ice", "Pain in hand") that are NOT in the Hebrew text, REJECT it.
         - **REJECT WRONG FOCUS:** If Query is "Pain" (Function) and Candidate is "Leg" (Anatomy/Structure), REJECT the Structure.
         - **REJECT OVER-SPECIFICITY:** If the text says "Difficulty Moving" (General), reject "Difficulty Moving Hand" (Specific) unless the hand is explicitly mentioned as the cause.
+        - **REJECT GENERIC STATUS:** If the Hebrew context is a generic status update (e.g., "במגמת שיפור", "משתפר", "מצבו יציב") without a specific function/activity/participation/environmental factor, REJECT all codes.
+        - **NO INFERENCE:** Do not infer health-management activities (e.g., diet, fitness, self-care) from generic improvement statements. Only accept if explicitly stated in Hebrew.
     """
 
     # Combine into template
@@ -114,7 +116,7 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
         ("system", system_text),
         ("human", "{example_input}"),
         ("ai", "{example_output}"),
-        ("human", "TARGET CONCEPT (Query): {query}\CONTEXT (Hebrew): \"{hebrew}\"\n\nCANDIDATES:\n{candidates}\n\nSelect relevant codes:")
+        ("human", "TARGET CONCEPT (Query): {query}\nCONTEXT (Hebrew): \"{hebrew}\"\n\nCANDIDATES:\n{candidates}\n\nSelect relevant codes:")
     ])
 
     # 4. Execute

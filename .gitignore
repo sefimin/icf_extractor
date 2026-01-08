@@ -7,11 +7,12 @@ data/
 .ipynb_checkpoints/
 notebooks/.ipynb_checkpoints/
 
-# Vector db
+# Databases
 icf_vector_db/
 notebooks/icf_vector_db/
 notebooks/chroma_db/
 notebooks/.langchain.db
+.langchain.db
 
 # Python artifacts
 *.pyc
@@ -43,3 +44,5 @@ build/
 # Internal use
 prompts/
 
+# Generated outputs
+data/predicted_codes_patient_*.tsv

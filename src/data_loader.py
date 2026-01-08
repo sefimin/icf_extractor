@@ -3,7 +3,7 @@ import numpy as np
 from pathlib import Path
 from pypdf import PdfReader
 import re
-from src.build_index import create_rich_text
+from src.rag_utils import create_rich_text
 from src.config import DATA_DIR
 
 
@@ -226,4 +226,3 @@ def load_ICF_vocab(vocab_file_name='ICF_Code_vocabulary.xlsx'):
 
     df = pd.DataFrame(enriched_rows)
     return df
-

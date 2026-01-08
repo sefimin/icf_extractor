@@ -12,9 +12,10 @@ load_dotenv()
 # --- CONSTANTS ---
 EMBEDDING_MODEL = "text-embedding-3-small"
 LLM_MODEL = "gpt-4o-mini"
-VECTOR_DB_PATH = "./chroma_db"
-DATA_DIR = Path('../data')
-RAG_DB_DIR = "../data/icf_vector_db"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+VECTOR_DB_PATH = str(PROJECT_ROOT / "chroma_db")
+DATA_DIR = PROJECT_ROOT / "data"
+RAG_DB_DIR = str(PROJECT_ROOT / "data" / "icf_vector_db")
 API_KEY_OPENAI = os.getenv("OPENAI_API_KEY")
 API_KEY_GOOGLE = os.getenv("GOOGLE_API_KEY")
 API_KEY = API_KEY_OPENAI

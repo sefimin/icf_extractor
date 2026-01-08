@@ -3,7 +3,7 @@ from langchain_classic.chains.query_constructor.base import AttributeInfo
 from langchain_classic.retrievers.self_query.base import SelfQueryRetriever
 from langchain_openai import ChatOpenAI
 from src.config import API_KEY, VECTOR_DB_PATH, EMBEDDING_MODEL, get_llm
-from src.build_index import get_existing_icf_index 
+from src.build_index import get_existing_icf_index, build_icf_index 
 
 
 def get_retriever(k=7):
@@ -11,7 +11,10 @@ def get_retriever(k=7):
 
     vector_db = get_existing_icf_index()
     if vector_db is None:
-        raise ValueError("No existing ICF Vector DB found. Please build the index first.")
+        build_icf_index()
+        vector_db = get_existing_icf_index()
+        if vector_db is None:
+            raise ValueError("No existing ICF Vector DB found after build attempt.")
 
     # 1. Describe the Metadata fields to the LLM
     metadata_field_info = [

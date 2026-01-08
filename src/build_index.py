@@ -1,37 +1,23 @@
 import os
 import re
+from pathlib import Path
+from typing import Callable, Optional
+
 import pandas as pd
 from langchain_core.documents import Document
 from langchain_community.vectorstores import Chroma
 from langchain_openai import OpenAIEmbeddings
 from src.config import VECTOR_DB_PATH, EMBEDDING_MODEL, DATA_DIR, API_KEY, RAG_DB_DIR
+from src.data_loader import (
+    enrich_ICF_vocab_with_ICF_manual,
+    extract_definitions_from_pdf,
+    load_ICF_vocab,
+    proccess_merged_dfs_for_indexing,
+)
+from src.rag_utils import create_rich_text
 
 
-def create_rich_text(row):
-    # TODO do this step + column renaming before saving the pickl!
-
-    # 1. Start with the Hierarchy Context (Crucial!)
-    # Assuming 'Path' is something like "Body Functions > Sensory Functions..."
-    text = f"Context: {row.get('Path', '')}\n"
-
-    # 2. Add the Core Identity (from Excel)
-    text += f"ICF Code: {row['Code']}\n"
-    title = row['Title']
-    text += f"Title: {title}\n"
-
-    # 3. Add the PDF Extracted Content
-    if pd.notna(row.get('pdf_text')):
-        pdf = row['pdf_text']
-        # remove leading title if pdf_text starts with it (allow separators like colon, dash, punctuation or whitespace)
-        pattern = r'^\s*' + re.escape(title) + r'(\s*[:\-\u2013\u2014]\s*|\s+)'
-        clean_pdf = re.sub(pattern, '', pdf, count=1, flags=re.IGNORECASE)
-        if clean_pdf != pdf:
-            text = text.replace(pdf, clean_pdf, 1)
-        text += f"Detailed Notes:\n{clean_pdf}"
-    else:
-        text += "Detailed Notes: None\n"
-        
-    return text
+ProgressCallback = Callable[[str, int, int], None]
 
 
 def get_existing_icf_index():
@@ -46,7 +32,46 @@ def get_existing_icf_index():
         return None
     
 
-def build_icf_index():
+def ensure_merged_defs(
+    merged_path: Path = DATA_DIR / "merged_defs.pkl",
+    vocab_path: Path = DATA_DIR / "ICF_Code_vocabulary.xlsx",
+    manual_path: Path = DATA_DIR / "ICF_WHO manual 1.pdf",
+    progress_callback: Optional[ProgressCallback] = None,
+) -> Path:
+    if merged_path.exists():
+        return merged_path
+
+    missing = [str(p) for p in [vocab_path, manual_path] if not p.exists()]
+    if missing:
+        raise FileNotFoundError(
+            "Missing required data files. Please add them to data/: "
+            + ", ".join(missing)
+        )
+
+    total_steps = 5
+    if progress_callback:
+        progress_callback("Loading ICF vocabulary...", 1, total_steps)
+    vocab_df = load_ICF_vocab()
+
+    if progress_callback:
+        progress_callback("Extracting definitions from PDF...", 2, total_steps)
+    defs_df = extract_definitions_from_pdf(manual_path.name)
+
+    if progress_callback:
+        progress_callback("Merging vocabulary with definitions...", 3, total_steps)
+    merged_defs = enrich_ICF_vocab_with_ICF_manual(vocab_df, defs_df, verbose=False)
+
+    if progress_callback:
+        progress_callback("Preparing merged definitions...", 4, total_steps)
+    merged_defs = proccess_merged_dfs_for_indexing(merged_defs)
+
+    if progress_callback:
+        progress_callback("Saving merged_defs.pkl...", 5, total_steps)
+    merged_defs.to_pickle(merged_path)
+    return merged_path
+
+
+def build_icf_index(progress_callback: Optional[ProgressCallback] = None):
     # Load your prepared definition file (from Notebook 1)
     # Assuming you saved the merged definitions to 'merged_defs.pkl'
     embedding_function = OpenAIEmbeddings(api_key=API_KEY, model=EMBEDDING_MODEL)
@@ -59,8 +84,8 @@ def build_icf_index():
     # Only run this if the folder doesn't exist!
     print("Loading definitions...")
     
-    # TODO safe loading with try/except
-    df = pd.read_pickle(DATA_DIR / 'merged_defs.pkl')
+    merged_path = ensure_merged_defs(progress_callback=progress_callback)
+    df = pd.read_pickle(merged_path)
     
     docs = []
     
@@ -81,6 +106,8 @@ def build_icf_index():
         docs.append(doc)
 
     print(f"Indexing {len(docs)} codes...")
+    if progress_callback:
+        progress_callback("Indexing vector DB...", 1, 1)
     vector_db = Chroma.from_documents(docs, embedding_function, persist_directory=RAG_DB_DIR)
     print("Index created successfully!")
     return vector_db

@@ -144,7 +144,6 @@ class Evaluator:
 
         pred_codes, pred_title_map = self._build_prediction_maps(predicted_code_title_dict)
         parent_map = self._build_parent_match_map(pred_codes) if fuzzy_parent_match else {}
-        print(parent_map)
         matched_gt_indices, matched_pred_codes = self._match_ground_truth(
             gt_list,
             pred_codes,

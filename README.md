@@ -29,4 +29,31 @@ poetry install
 
 Notes
 - API keys and secrets: place `OPENAI_API_KEY` and other secrets in a local `.env` file (or export as environment variables). Do not commit `.env`.
-- Notebooks: open `notebooks/01_analysis.ipynb` with `jupyter lab` or `poetry run jupyter lab` after activating the Poetry shell.
+  - Example: copy `.env.example` to `.env` and fill in your key.
+- Required data files (place in `data/`):
+  - `Input_discharge_note.xlsx`
+  - `ICF_Code_vocabulary.xlsx`
+  - `ICF_WHO manual 1.pdf`
+  - Ground-truth files like `patient_1_output_codes.xlsx` (optional but needed for precision/recall)
+- First app run builds `data/merged_defs.pkl` and `data/icf_vector_db/` if missing. This can take a few minutes.
+
+Run the app
+```bash
+poetry run streamlit run app.py
+```
+
+Smoke test (fast)
+```bash
+# In the UI, enable "Debug: limit number of queries" and set to 3,
+# then run patient 1 to verify the pipeline works end-to-end.
+```
+
+Convenience script
+```bash
+./scripts/run_app.sh
+```
+
+Optional (notebook workflow)
+```bash
+poetry run jupyter lab
+```
