@@ -5,7 +5,8 @@ import re
 
 class Evaluator:
     def __init__(self, ground_truth_dir="../data"):
-        self.gt_dir = ground_truth_dir
+        self.gt_dir = ground_truth_dir 
+        self.ground_truth = {}  # Cache for ground truth data
 
     def _normalize_title(self, text):
         """
@@ -23,6 +24,11 @@ class Evaluator:
         Returns a LIST of dictionaries: [{'code': 'd450', 'title': 'Walking'}, ...]
         Only returns rows where Human == 'yes'.
         """
+
+        # Check if calculated before
+        if patient_id in self.ground_truth:
+            return self.ground_truth[patient_id]
+
         # Finds: "Patient_1_Output_Codes.xlsx"
         # Adjust logic to match your exact filenames
         try:
@@ -71,78 +77,92 @@ class Evaluator:
                 
                 gt_data.append({'code': code, 'title': title})
             
-            return gt_data
+            self.ground_truth[patient_id] = gt_data
+            return self.ground_truth[patient_id]
         except Exception as e:
             print(f"Error loading GT: {e}")
             return set()
 
-    def calculate_metrics(self, patient_id, predicted_code_title_dict):
-        '''predicted_code_title_dict is a dictionary with key as code and title as value.'''
-        gt_list = self.get_ground_truth(patient_id)
-        
-        # Prepare Predictions
-        # We need a reverse lookup for title matching: { normalized_title: code }
+    def _build_prediction_maps(self, predicted_code_title_dict):
         pred_codes = set(predicted_code_title_dict.keys())
         pred_title_map = {}
-        
         for p_code, p_title in predicted_code_title_dict.items():
             norm_title = self._normalize_title(p_title)
             if norm_title:
                 pred_title_map[norm_title] = p_code
+        return pred_codes, pred_title_map
 
-        # Trackers
-        matched_gt_indices = set() # Indices of GT items we successfully found
-        matched_pred_codes = set() # Codes from our prediction that we "used" for a match
+    def _build_parent_match_map(self, pred_codes):
+        parent_map = {}
+        for code in pred_codes:
+            if not code or code == 'nan':
+                continue
+            for i in range(3, len(code)):
+                parent = code[:i]
+                if parent not in parent_map:
+                    parent_map[parent] = code
+        return parent_map
 
-        # --- MATCHING LOGIC ---
+    def _match_ground_truth(self, gt_list, pred_codes, pred_title_map, parent_map):
+        matched_gt_indices = set()
+        matched_pred_codes = set()
+        use_parent_map = bool(parent_map)
+
         for i, gt_item in enumerate(gt_list):
-            gt_code = gt_item['code']
-            gt_title = gt_item['title']
-            match_found = False
+            gt_code = gt_item.get('code', '')
+            gt_title = gt_item.get('title', '')
+            match_code = None
 
-            # 1. Try EXACT CODE Match
-            # We ignore code matching if GT code is missing/nan
             if gt_code and gt_code != 'nan' and gt_code in pred_codes:
-                matched_gt_indices.add(i)
-                matched_pred_codes.add(gt_code)
-                match_found = True
-            
-            # 2. If no code match, try  TITLE Match
-            if not match_found and gt_title:
-                norm_gt_title = self._normalize_title(gt_title)
-                
-                # Check if this title exists in our predictions
-                if norm_gt_title in pred_title_map:
-                    matched_gt_indices.add(i)
-                    # Mark the predicted code associated with this title as "used"
-                    found_pred_code = pred_title_map[norm_gt_title]
-                    matched_pred_codes.add(found_pred_code)
-                    match_found = True
+                match_code = gt_code
+            elif use_parent_map and gt_code and gt_code != 'nan':
+                match_code = parent_map.get(gt_code)
 
-        # --- CALCULATE METRICS ---
-        
-        tp_count = len(matched_gt_indices)
-        
-        # False Negatives: GT items we didn't find
+            if match_code is None and gt_title:
+                norm_gt_title = self._normalize_title(gt_title)
+                if norm_gt_title:
+                    match_code = pred_title_map.get(norm_gt_title)
+
+            if match_code:
+                matched_gt_indices.add(i)
+                matched_pred_codes.add(match_code)
+
+        return matched_gt_indices, matched_pred_codes
+
+    def _collect_missed(self, gt_list, matched_gt_indices):
         missed_gt = []
         for i, item in enumerate(gt_list):
             if i not in matched_gt_indices:
-                # Store readable label (Code if exists, else Title)
-                label = item['code'] if item['code'] and item['code'] != 'nan' else item['title']
+                code = item.get('code', '')
+                label = code if code and code != 'nan' else item.get('title', '')
                 missed_gt.append(label)
+        return missed_gt
 
-        # False Positives: Predictions that didn't match anything
-        # (Total Predicted Codes - Codes that were used for a match)
+    def calculate_metrics(self, patient_id, predicted_code_title_dict, fuzzy_parent_match=False):
+        """predicted_code_title_dict is a dictionary with key as code and title as value."""
+        gt_list = self.get_ground_truth(patient_id)
+
+        pred_codes, pred_title_map = self._build_prediction_maps(predicted_code_title_dict)
+        parent_map = self._build_parent_match_map(pred_codes) if fuzzy_parent_match else {}
+        print(parent_map)
+        matched_gt_indices, matched_pred_codes = self._match_ground_truth(
+            gt_list,
+            pred_codes,
+            pred_title_map,
+            parent_map,
+        )
+
+        tp_count = len(matched_gt_indices)
+        missed_gt = self._collect_missed(gt_list, matched_gt_indices)
         extra_pred = list(pred_codes - matched_pred_codes)
-        
-        # Counts
+
         total_gt = len(gt_list)
         total_pred = len(pred_codes)
-        
+
         precision = tp_count / total_pred if total_pred > 0 else 0.0
         recall = tp_count / total_gt if total_gt > 0 else 0.0
         f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
-        
+
         return {
             "precision": round(precision, 2),
             "recall": round(recall, 2),

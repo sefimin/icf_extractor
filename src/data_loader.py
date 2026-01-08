@@ -3,7 +3,16 @@ import numpy as np
 from pathlib import Path
 from pypdf import PdfReader
 import re
+from src.build_index import create_rich_text
 from src.config import DATA_DIR
+
+
+def proccess_merged_dfs_for_indexing(merged_defs):
+    """Prepares the merged definitions DataFrame for indexing."""
+    merged_defs.rename(columns={'Definition': 'pdf_text'}, inplace=True)
+    merged_defs['rag_content'] = merged_defs.apply(create_rich_text, axis=1)
+
+    return merged_defs
 
 
 def enrich_ICF_vocab_with_ICF_manual(vocab_df, code_definitions_df, verbose=False):
@@ -209,15 +218,12 @@ def load_ICF_vocab(vocab_file_name='ICF_Code_vocabulary.xlsx'):
         
         # 5. Save only if it's likely a target code (has a code ID)
         if pd.notna(code):
-            full_text = f"Code: {code}\nContext: {path_string}\nTitle: {clean_title}"
             enriched_rows.append({
                 'Code': str(code).strip(),
                 'Title': clean_title,
-                'Path': path_string,
-                'Full_Text': full_text
+                'Path': path_string
             })
 
     df = pd.DataFrame(enriched_rows)
     return df
-
 

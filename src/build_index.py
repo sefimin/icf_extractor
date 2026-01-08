@@ -20,7 +20,6 @@ def create_rich_text(row):
     text += f"Title: {title}\n"
 
     # 3. Add the PDF Extracted Content
-    # This is often where the "gold" keywords are (e.g., specific symptoms)
     if pd.notna(row.get('pdf_text')):
         pdf = row['pdf_text']
         # remove leading title if pdf_text starts with it (allow separators like colon, dash, punctuation or whitespace)
@@ -47,23 +46,21 @@ def get_existing_icf_index():
         return None
     
 
-# Load your prepared definition file (from Notebook 1)
-# Assuming you saved the merged definitions to 'merged_defs.pkl'
 def build_icf_index():
+    # Load your prepared definition file (from Notebook 1)
+    # Assuming you saved the merged definitions to 'merged_defs.pkl'
     embedding_function = OpenAIEmbeddings(api_key=API_KEY, model=EMBEDDING_MODEL)
 
     # check if the vector DB already exists
     if os.path.exists(RAG_DB_DIR) and os.path.isdir(RAG_DB_DIR):
         print("Found existing DB. Loading without adding duplicates...")
-        return get_existing_icf_index()
+        return get_existing_icf_index() 
 
     # Only run this if the folder doesn't exist!
     print("Loading definitions...")
-    # NOTE: make sure you load both the excel codes and the pdf info and save them merged
+    
+    # TODO safe loading with try/except
     df = pd.read_pickle(DATA_DIR / 'merged_defs.pkl')
-
-    df.rename(columns={'Definition': 'pdf_text'}, inplace=True)
-    df['rag_content'] = df.apply(create_rich_text, axis=1)
     
     docs = []
     
