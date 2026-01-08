@@ -84,6 +84,7 @@ icf_extractor/
 ├─ scripts/
 │  └─ setup_poetry_env.sh          # Poetry setup helper (macOS)
 ├─ data/                           # Input files and generated artifacts (not tracked)
+├─ results/                        # Final predicted codes per patient (TSV)
 ├─ notebooks/                      # Exploration and analysis notebooks
 ├─ src/                            # Pipeline + retrieval + evaluation code
 │  ├─ __init__.py                   # Package marker
@@ -193,6 +194,9 @@ Fuzzy parent-child matching
 | p3 | 15 | 0.20 | 0.33 | 0.25 |
 | p4 | 20 | 0.25 | 0.50 | 0.33 |
 | p5 | 57 | 0.23 | 0.59 | 0.33 |
+
+#### Final predicted outputs
+- TSV files with one row per predicted code are stored in `results/` (e.g., `predicted_codes_patient_1.tsv`).
 
 ### Ground-truth file issues (summary)
 - **Categories without codes** appear in the GT files (e.g., patient 1 lists “- - - Pain”).
