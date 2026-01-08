@@ -1,0 +1,105 @@
+code,title,LLM_predicted,Human_ground_truth
+b11420,Orientation to self,1,0
+b1301,Motivation,1,0
+b152,- - - - Emotional functions,1,1
+b1520,Appropriateness of emotion,1,0
+b1521,Regulation of emotion,1,0
+b1522,Range of emotion,1,0
+b1528,Other specified emotional functions,1,0
+b1565,Visuospatial perception,1,0
+b1601,Form of thought,1,0
+b1602,Content of thought,1,0
+b1603,Control of thought,1,0
+b1642,Time management,1,0
+b1643,Cognitive flexibility,1,0
+b1644,Insight,1,0
+b1646,Problem Solving,1,0
+b16710,Expression of spoken language,1,0
+b16713,Expression of body language,1,0
+b16718,Other specified expression of language,1,0
+b16719,"Expression of language, unspecified",1,0
+b180,Experience of self and time functions,1,0
+b1800,Experience of self,1,0
+b28,- - - Pain,0,1
+b280,- - - - Sensation of pain,1,1
+b2801,Pain in body part,1,0
+b2802,Pain in multiple body parts,1,0
+b740,Muscle endurance functions,1,0
+b7400,Endurance of isolated muscles,1,0
+b7401,Endurance of muscle groups,1,0
+b7402,Endurance of all muscles of the body,1,0
+b7408,Other specified muscle endurance functions,1,0
+b7409,"Muscle endurance functions, unspecified",1,0
+b760,Control of voluntary movement functions,1,0
+b7600,Control of simple voluntary movements,1,0
+b7601,Control of complex voluntary movements,1,0
+b7608,Other specified control of voluntary movement functions,1,0
+b7609,"Control of voluntary movement functions, unspecified",1,0
+d11,- Activities and participation,0,1
+d155,Acquiring skills,1,0
+d1550,Acquiring basic skills,1,0
+d163,Thinking,1,0
+d1702,Using general skills and strategies to complete compositions,1,0
+d2203,Undertaking multiple tasks in a group,1,0
+d2301,Managing daily routine,1,0
+d2303,Managing one's own activity level,1,0
+d2304,Adapting to changes in daily routine,1,0
+d240,- - - Handling stress and other psychological demands,1,1
+d2401,Handling stress,1,0
+d2402,Handling crisis,1,0
+d2408,Other specified handling stress and other psychological demands,1,0
+d2409,"Handling stress and other psychological demands, unspecified",1,0
+d3102,Communicating with - receiving - complex spoken messages,1,0
+d315,Communicating with - receiving - nonverbal messages,1,0
+d3352,Producing drawings and photographs,1,0
+d3503,Conversing with one person,1,0
+d3504,Conversing with many people,1,0
+d355,Discussion,1,0
+d3550,Discussion with one person,1,0
+d3551,Discussion with many people,1,0
+d570,Looking after one's health,1,0
+d5701,Managing diet and fitness,1,0
+d5702,Maintaining one's health,1,0
+d5708,Other specified looking after one's health,1,0
+d5709,"Looking after one's health, unspecified",1,0
+d650.1,Major Life Areas,0,0
+d6602,Assisting others in communication,1,0
+d710,Basic interpersonal interactions,1,0
+d720,- - - - Complex interpersonal interactions,1,1
+d720.1,Intrapersonal Interactions,0,0
+d7208,Other specified complex interpersonal interactions,1,0
+d7209,"Complex interpersonal interactions, unspecified",1,0
+d740,Formal relationships,1,0
+d7402,- - - - - Relating with equals,0,1
+d7408,Other specified formal relationships,1,0
+d7409,"Formal relationships, unspecified",1,0
+d750.2,Self-care,0,0
+d7500,Informal relationships with friends,1,0
+d7502,Informal relationships with acquaintances,1,0
+d7504,- - - - - Informal relationships with peers,0,1
+d7509,"Informal social relationships, unspecified",1,0
+d760,Family relationships,1,0
+d7600,- - - - - Parent-child relationships,1,1
+d7601,Child-parent relationships,1,0
+d7609,"Family relationships, unspecified",1,0
+d7709,"Intimate relationships, unspecified",1,0
+d850.3,General tasks and demands,0,0
+d910,Community life,1,0
+d9100,Informal associations,1,0
+d9108,Other specified community life,1,0
+d9109,"Community life, unspecified",1,0
+d9201,- - - - Sports,0,1
+d9203,Crafts,1,0
+d929,"Community, social and civil life",0,0
+d998,"Other specified community, social and civic life",1,0
+d999,"Community, social and civic life, unspecified",1,0
+e310,Immediate family,1,0
+e320,Friends,1,0
+e355,Health professionals,1,0
+e398,Other specified support and relationships,1,0
+e580,"- - - Health services, systems and policies",0,1
+e5800,Health services,1,0
+e585,"Education and training services, systems and policies",1,0
+e5850,Education and training services,1,0
+e5851,Education and training systems,1,0
+e5852,Education and training policies,1,0

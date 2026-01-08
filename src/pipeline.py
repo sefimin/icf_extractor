@@ -89,6 +89,7 @@ def run_pipeline_for_note(
     cancel_check: Optional[CancelCheck] = None,
 ) -> PipelineResult:
     """Run the full extraction pipeline for a single note."""
+    # High-level flow: generate queries -> retrieve candidates -> validate -> dedupe -> evaluate
     queries = generate_queries_for_note(note_text)
     if max_values is not None:
         queries = queries[:max_values]

@@ -157,6 +157,7 @@ if run_pipeline:
     progress_bar = st.progress(0)
     status = st.empty()
 
+    # Progress callback reports retrieval and validation stages to the UI.
     def progress_callback(stage: str, current: int, total: int) -> None:
         if total == 0:
             progress_bar.progress(0)

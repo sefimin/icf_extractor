@@ -1,0 +1,68 @@
+code,title,LLM_predicted,Human_ground_truth
+b1263,- - - - - Psychic stability,0,1
+b1302,Appetite,1,0
+b1342,Maintenance of sleep,1,0
+b1343,Quality of sleep,1,0
+b1344,Functions involving the sleep cycle,1,0
+b1470,Psychomotor control,1,0
+b1471,Quality of psychomotor functions,1,0
+b152,- - - - Emotional functions,1,1
+b1521,Regulation of emotion,1,0
+b1529,"Emotional functions, unspecified",1,0
+b176,Mental function of sequencing complex movements,1,0
+b280,- - - - Sensation of pain,1,1
+b28013,Pain in back,1,0
+b28015,Pain in lower limb,1,0
+b28016,Pain in joints,1,0
+b28019,"Pain in body part, unspecified",1,0
+b2802,Pain in multiple body parts,1,0
+b289,"Sensation of pain, other specified and unspecified",1,0
+b298,Other specified sensory functions and pain,1,0
+b420,Blood pressure functions,1,0
+b4200,Increased blood pressure,1,0
+b430,Haematological system functions,1,0
+b4309,"Haematological system functions, unspecified",1,0
+b4350,Immune response,1,0
+b43500,Specific immune response,1,0
+b43508,Other specified immune response,1,0
+b43509,"Immune response, unspecified",1,0
+b4351,Hypersensitivity reactions,1,0
+b4358,Other specified immunological system functions,1,0
+b530,Weight maintenance functions,1,0
+b5400,Basal metabolic rate,1,0
+b555,Endocrine gland functions,1,0
+b770,Gait pattern functions,1,0
+d2102,Undertaking a single task independently,1,0
+d240,Handling stress and other psychological demands,1,0
+d2401,Handling stress,1,0
+d2402,Handling crisis,1,0
+d2408,Other specified handling stress and other psychological demands,1,0
+d2409,"Handling stress and other psychological demands, unspecified",1,0
+d4154,Maintaining a standing position,1,0
+d4454,Throwing,1,0
+d450,- - - - Walking,1,0
+d4502,Walking on different surfaces,1,0
+d4508,Other specified walking,1,0
+d4509,"Walking, unspecified",1,0
+d4602,Moving around outside the home and other buildings,1,0
+d498,Other specified mobility,1,0
+d540,Dressing,1,0
+d5402,Putting on footwear,1,0
+d740,- - - - Formal relationships,0,0
+d7601,Child-parent relationships,1,0
+d910,- - - Community life,0,0
+d9108,Other specified community life,1,0
+d9109,"Community life, unspecified",1,0
+d920,Recreation and leisure,1,0
+d9208,Other specified recreation and leisure,1,0
+d9209,"Recreation and leisure, unspecified",1,0
+d940,Human rights,1,0
+d998,"Other specified community, social and civic life",1,0
+d999,"Community, social and civic life, unspecified",1,0
+e355,- - - Health professionals,0,1
+e580,"- - - Health services, systems and policies",0,0
+e5800,- - - - Health services,0,1
+nan,- - - Pain,0,1
+nan,- - - Moving around using transportation,0,1
+s5801,Thyroid gland,1,0
+s8104,Skin of lower extremity,1,0

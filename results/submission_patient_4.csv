@@ -1,0 +1,30 @@
+code,title,LLM_predicted,Human_ground_truth
+b1141,Orientation to place,1,0
+b11421,Orientation to others,1,0
+b126,- - - - Temperament and personality functions,0,1
+b1263,Psychic stability,1,0
+b1265,Optimism,1,0
+b130,- - - - Energy and drive functions,0,1
+b152,- - - - Emotional functions,1,1
+b1520,Appropriateness of emotion,1,0
+b1521,Regulation of emotion,1,0
+b280,- - - - Sensation of pain,0,1
+d240,- - - Handling stress and other psychological demands,1,1
+d2401,Handling stress,1,0
+d2408,Other specified handling stress and other psychological demands,1,0
+d2409,"Handling stress and other psychological demands, unspecified",1,0
+d3504,Conversing with many people,1,0
+d3551,Discussion with many people,1,0
+d7106,Differentiation of familiar persons,1,0
+d750,- - - - Informal social relationships,0,0
+d820,- - - - School education,1,1
+d839,"- - - - Education, other specified and unspecified",0,0
+d850,- - - - Remunerative employment,0,1
+d9205,- - - - Socializing,0,1
+e355,- - - Health professionals,0,1
+e580,"- - - Health services, systems and policies",0,1
+e5800,Health services,1,0
+e585,"Education and training services, systems and policies",1,0
+e5850,Education and training services,1,0
+s7600,Structure of vertebral column,1,0
+s76008,Other specified structure of vertebral column,1,0

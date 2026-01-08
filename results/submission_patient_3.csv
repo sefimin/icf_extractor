@@ -1,0 +1,29 @@
+code,title,LLM_predicted,Human_ground_truth
+a630.5,therapeutic interventions for mobility,0,0
+b152,Emotional functions,1,0
+b1521,Regulation of emotion,1,0
+b280,- - - - Sensation of pain,1,1
+b28015,Pain in lower limb,1,0
+b289,"Sensation of pain, other specified and unspecified",1,0
+b430,Haematological system functions,1,0
+b4303,Clotting functions,1,0
+b710,- - - - Mobility of joint functions,0,1
+b7100,Mobility of a single joint,1,0
+b7101,Mobility of several joints,1,0
+b7102,Mobility of joints generalized,1,0
+b730,- - - - Muscle power functions,0,1
+b7301,- - - - - Power of muscles of one limb,0,1
+b820,Repair functions of the skin,1,0
+d230,- - - Carrying out daily routine,0,1
+d410,- - - - Changing basic body position,0,1
+d450,- - - - Walking,0,1
+d450,general movement capacity,0,0
+d4500,Walking short distances,0,0
+d465,- - - - Moving around using equipment,0,1
+d7201.1,receiving social support,0,0
+d810,Informal education,1,0
+d850,Employment,0,0
+e5850,Education and training services,1,0
+nan,- - - - - - Pain in lower limb,0,1
+s75000,Bones of thigh,1,0
+s75001,Hip joint,1,0
