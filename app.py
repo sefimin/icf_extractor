@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Dict
 
 import pandas as pd
 import streamlit as st
@@ -72,6 +73,45 @@ def load_ground_truth_df(patient_id: int) -> pd.DataFrame:
     if human_col and human_col != "Human":
         df = df.rename(columns={human_col: "Human"})
     return df
+
+
+def build_submission_table(patient_id: int, predicted_codes: Dict[str, str]) -> pd.DataFrame:
+    """Build the required submission table with LLM and human flags."""
+    gt_df = load_ground_truth_df(patient_id)
+    if gt_df.empty:
+        raise FileNotFoundError(f"No ground-truth file found for patient {patient_id}.")
+
+    gt_df.columns = gt_df.columns.str.strip()
+    human_col = next((c for c in gt_df.columns if c.lower() == "human"), None)
+    if not human_col:
+        raise ValueError("Ground-truth file missing Human column.")
+
+    missing_cols = [c for c in ["Code", "Title"] if c not in gt_df.columns]
+    if missing_cols:
+        raise ValueError(f"Ground-truth file missing columns: {', '.join(missing_cols)}")
+
+    gt_df["code"] = gt_df["Code"].astype(str).str.strip()
+    gt_df["title"] = gt_df["Title"].astype(str).str.strip()
+    gt_df["Human_ground_truth"] = gt_df[human_col].astype(str).str.lower().eq("yes").astype(int)
+
+    pred_df = pd.DataFrame(
+        [{"code": code, "title": title} for code, title in predicted_codes.items()]
+    )
+    if not pred_df.empty:
+        pred_df["code"] = pred_df["code"].astype(str).str.strip()
+        pred_df["title"] = pred_df["title"].astype(str).str.strip()
+
+    merged = gt_df[["code", "title", "Human_ground_truth"]].merge(
+        pred_df,
+        on="code",
+        how="outer",
+        suffixes=("_gt", "_pred"),
+    )
+    merged["title"] = merged["title_gt"].where(merged["title_gt"].notna() & (merged["title_gt"] != ""), merged["title_pred"])
+    merged["LLM_predicted"] = merged["code"].isin(predicted_codes.keys()).astype(int)
+    merged["Human_ground_truth"] = merged["Human_ground_truth"].fillna(0).astype(int)
+
+    return merged[["code", "title", "LLM_predicted", "Human_ground_truth"]]
 
 
 @st.cache_data(show_spinner=False)
@@ -178,6 +218,15 @@ if "results" in st.session_state:
             if st.button("Export predicted codes to data/"):
                 predicted_df.to_csv(export_path, sep="\t", index=False, encoding="utf-8-sig")
                 st.success(f"Saved {export_name} in data/.")
+            if st.button("Export submission table to data/"):
+                try:
+                    submission_df = build_submission_table(selected_patient, results.deduped_codes)
+                    submission_name = f"submission_patient_{selected_patient}.csv"
+                    submission_path = DATA_DIR / submission_name
+                    submission_df.to_csv(submission_path, index=False)
+                    st.success(f"Saved {submission_name} in data/.")
+                except Exception as exc:
+                    st.error(f"Failed to build submission table: {exc}")
         else:
             st.info("No validated codes found.")
 

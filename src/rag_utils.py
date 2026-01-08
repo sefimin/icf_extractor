@@ -3,7 +3,8 @@ import re
 import pandas as pd
 
 
-def create_rich_text(row):
+def create_rich_text(row: pd.Series) -> str:
+    """Build the combined RAG text block for a code row."""
     
     # 1. Start with the Hierarchy Context (Crucial!)
     # Assuming 'Path' is something like "Body Functions > Sensory Functions..."

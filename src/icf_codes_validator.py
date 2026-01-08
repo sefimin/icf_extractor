@@ -1,9 +1,14 @@
 import json
+from typing import Any, Dict, List, Optional
 from langchain_core.prompts import ChatPromptTemplate
-from src.config import get_llm
-from src.models import ValidationOutput
+from src.llm_client import OpenAIClient
+from src.models import ValidationOutput, ValidationResult
 
-def validate_candidates(original_hebrew, english_query, candidate_list):
+def validate_candidates(
+    original_hebrew: str,
+    english_query: str,
+    candidate_list: List[Dict[str, Any]],
+) -> List[ValidationResult]:
     """
     Validates candidates against the specific English Query, using Hebrew as evidence.
     """
@@ -120,7 +125,7 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
     ])
 
     # 4. Execute
-    llm = get_llm(temperature=0)
+    llm = OpenAIClient().get_llm(temperature=0)
     chain = prompt | llm.with_structured_output(ValidationOutput)
     
     try:
@@ -137,7 +142,11 @@ def validate_candidates(original_hebrew, english_query, candidate_list):
         print(f"Validation Error: {e}")
         return []
 
-def validate_candidates_for_patient(patient_candidates_md, max_values=None):
+def validate_candidates_for_patient(
+    patient_candidates_md: List[Dict[str, Any]],
+    max_values: Optional[int] = None,
+) -> List[List[ValidationResult]]:
+    """Validate candidate lists for a single patient."""
     patient_validated_codes = []
 
     # If max_values is None, use the full length of the dataframe
@@ -152,7 +161,8 @@ def validate_candidates_for_patient(patient_candidates_md, max_values=None):
     return patient_validated_codes
 
 
-def dedupe_validated_codes(validated_results_per_query):
+def dedupe_validated_codes(validated_results_per_query: List[List[ValidationResult]]) -> Dict[str, str]:
+    """Deduplicate validated results by code and return code->title map."""
     # Take all validated codes, deduplicate by code, output a list of codes and titles
     unique_codes_dict = {}
     

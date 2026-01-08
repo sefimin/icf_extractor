@@ -1,10 +1,12 @@
 import json
+from typing import Dict, List
 from langchain_core.prompts import ChatPromptTemplate, FewShotChatMessagePromptTemplate
-from src.config import get_llm
+from src.llm_client import OpenAIClient
 from src.models import DischargeNoteAnalysis
 
 
-def flatten_queries_for_validation(query_results):
+def flatten_queries_for_validation(query_results: DischargeNoteAnalysis) -> List[Dict[str, str]]:
+    """Flatten structured query results into a list of query dicts."""
     flattened = []
     for segment in query_results.segments:
         for query in segment.english_queries:
@@ -15,8 +17,9 @@ def flatten_queries_for_validation(query_results):
     return flattened
 
 
-def generate_aggregated_queries(hebrew_text: str):
-    llm = get_llm(temperature=0)
+def generate_aggregated_queries(hebrew_text: str) -> DischargeNoteAnalysis:
+    """Generate structured English queries from a Hebrew note."""
+    llm = OpenAIClient().get_llm(temperature=0)
     
     # --- FEW SHOT EXAMPLES (As refined previously) ---
     examples = examples = [
@@ -106,6 +109,7 @@ def generate_aggregated_queries(hebrew_text: str):
     return chain.invoke({"text": hebrew_text})
 
 
-def generate_queries_for_note(hebrew_text: str):
+def generate_queries_for_note(hebrew_text: str) -> List[Dict[str, str]]:
+    """Generate flattened query list for validation and retrieval."""
     agg_query_gen_results = generate_aggregated_queries(hebrew_text)
     return flatten_queries_for_validation(agg_query_gen_results)

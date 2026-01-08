@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional
 
 import pandas as pd
 
@@ -26,6 +26,7 @@ class PipelineResult:
 
 
 def load_input_df(path: Path) -> pd.DataFrame:
+    """Load the input discharge notes dataframe."""
     if not path.exists():
         raise FileNotFoundError(f"Input file not found: {path}")
     return pd.read_excel(path)
@@ -87,6 +88,7 @@ def run_pipeline_for_note(
     progress_callback: Optional[ProgressCallback] = None,
     cancel_check: Optional[CancelCheck] = None,
 ) -> PipelineResult:
+    """Run the full extraction pipeline for a single note."""
     queries = generate_queries_for_note(note_text)
     if max_values is not None:
         queries = queries[:max_values]

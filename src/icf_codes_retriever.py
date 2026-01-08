@@ -1,3 +1,5 @@
+from typing import Any, Dict, List, Optional
+
 from langchain_openai import OpenAIEmbeddings
 from langchain_classic.chains.query_constructor.base import AttributeInfo
 from langchain_classic.retrievers.self_query.base import SelfQueryRetriever
@@ -6,8 +8,8 @@ from src.config import API_KEY, VECTOR_DB_PATH, EMBEDDING_MODEL, get_llm
 from src.build_index import get_existing_icf_index, build_icf_index 
 
 
-def get_retriever(k=7):
-    """Returns the Vector Store interface"""
+def get_retriever(k: int = 7) -> SelfQueryRetriever:
+    """Return the vector store retriever."""
 
     vector_db = get_existing_icf_index()
     if vector_db is None:
@@ -49,18 +51,29 @@ def get_retriever(k=7):
 
     return retriever
 
-def search_candidates(retriever, english_query, hebrew_context):
-    """Searches the ICF Vector DB for candidates matching the English query."""
-    candidates_dict = {'english_query': english_query, 
-                       'hebrew_context': hebrew_context, 
-                       'candidates': []}
+def search_candidates(
+    retriever: SelfQueryRetriever,
+    english_query: str,
+    hebrew_context: str,
+) -> Dict[str, Any]:
+    """Search the ICF vector DB for candidates matching the English query."""
+    candidates_dict = {
+        "english_query": english_query,
+        "hebrew_context": hebrew_context,
+        "candidates": [],
+    }
     results = retriever.invoke(english_query)
     for doc in results:
         candidates_dict['candidates'].append(doc.metadata)
     return candidates_dict
 
 
-def search_candidates_for_patient(input_df, retriever, patient_index, max_values=None):
+def search_candidates_for_patient(
+    input_df: Any,
+    retriever: SelfQueryRetriever,
+    patient_index: int,
+    max_values: Optional[int] = None,
+) -> List[Dict[str, Any]]:
     """Searches the ICF Vector DB for candidates matching the English queries for a given patient
     using the patient index in the input dataframe.
     If max_values is provided, limits the number of rows processed to that number."""

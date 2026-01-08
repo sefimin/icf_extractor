@@ -1,14 +1,18 @@
-import pandas as pd
 import os
 import re
+from typing import Dict, List, Set, Tuple
+
+import pandas as pd
 
 
 class Evaluator:
-    def __init__(self, ground_truth_dir="../data"):
+    """Evaluate predicted ICF codes against ground truth."""
+
+    def __init__(self, ground_truth_dir: str = "../data") -> None:
         self.gt_dir = ground_truth_dir 
         self.ground_truth = {}  # Cache for ground truth data
 
-    def _normalize_title(self, text):
+    def _normalize_title(self, text: str) -> str:
         """
         Helper to normalize titles for comparison.
         Removes leading dashes, extra spaces, and converts to lower case.
@@ -19,7 +23,7 @@ class Evaluator:
         text = re.sub(r'^[\s\-\u2013\u2014]+', '', text)
         return text.strip().lower()
         
-    def get_ground_truth(self, patient_id):
+    def get_ground_truth(self, patient_id: int) -> List[Dict[str, str]]:
         """
         Returns a LIST of dictionaries: [{'code': 'd450', 'title': 'Walking'}, ...]
         Only returns rows where Human == 'yes'.
@@ -83,7 +87,8 @@ class Evaluator:
             print(f"Error loading GT: {e}")
             return set()
 
-    def _build_prediction_maps(self, predicted_code_title_dict):
+    def _build_prediction_maps(self, predicted_code_title_dict: Dict[str, str]) -> Tuple[Set[str], Dict[str, str]]:
+        """Build lookup maps for predicted codes and titles."""
         pred_codes = set(predicted_code_title_dict.keys())
         pred_title_map = {}
         for p_code, p_title in predicted_code_title_dict.items():
@@ -92,7 +97,8 @@ class Evaluator:
                 pred_title_map[norm_title] = p_code
         return pred_codes, pred_title_map
 
-    def _build_parent_match_map(self, pred_codes):
+    def _build_parent_match_map(self, pred_codes: Set[str]) -> Dict[str, str]:
+        """Build a map of parent codes to matching predicted child codes."""
         parent_map = {}
         for code in pred_codes:
             if not code or code == 'nan':
@@ -103,20 +109,30 @@ class Evaluator:
                     parent_map[parent] = code
         return parent_map
 
-    def _match_ground_truth(self, gt_list, pred_codes, pred_title_map, parent_map):
+    def _match_ground_truth(
+        self,
+        gt_list: List[Dict[str, str]],
+        pred_codes: Set[str],
+        pred_title_map: Dict[str, str],
+        parent_map: Dict[str, str],
+    ) -> Tuple[Set[int], Set[str], List[Dict[str, str]]]:
+        """Match ground truth items to predicted codes."""
         matched_gt_indices = set()
         matched_pred_codes = set()
+        parent_matches = []
         use_parent_map = bool(parent_map)
 
         for i, gt_item in enumerate(gt_list):
             gt_code = gt_item.get('code', '')
             gt_title = gt_item.get('title', '')
             match_code = None
+            matched_by_parent = False
 
             if gt_code and gt_code != 'nan' and gt_code in pred_codes:
                 match_code = gt_code
             elif use_parent_map and gt_code and gt_code != 'nan':
                 match_code = parent_map.get(gt_code)
+                matched_by_parent = match_code is not None
 
             if match_code is None and gt_title:
                 norm_gt_title = self._normalize_title(gt_title)
@@ -126,10 +142,19 @@ class Evaluator:
             if match_code:
                 matched_gt_indices.add(i)
                 matched_pred_codes.add(match_code)
+                if matched_by_parent:
+                    parent_matches.append(
+                        {
+                            "gt_code": gt_code,
+                            "gt_title": gt_title,
+                            "matched_pred_code": match_code,
+                        }
+                    )
 
-        return matched_gt_indices, matched_pred_codes
+        return matched_gt_indices, matched_pred_codes, parent_matches
 
-    def _collect_missed(self, gt_list, matched_gt_indices):
+    def _collect_missed(self, gt_list: List[Dict[str, str]], matched_gt_indices: Set[int]) -> List[str]:
+        """Collect ground-truth items that were missed."""
         missed_gt = []
         for i, item in enumerate(gt_list):
             if i not in matched_gt_indices:
@@ -138,13 +163,18 @@ class Evaluator:
                 missed_gt.append(label)
         return missed_gt
 
-    def calculate_metrics(self, patient_id, predicted_code_title_dict, fuzzy_parent_match=False):
+    def calculate_metrics(
+        self,
+        patient_id: int,
+        predicted_code_title_dict: Dict[str, str],
+        fuzzy_parent_match: bool = False,
+    ) -> Dict[str, object]:
         """predicted_code_title_dict is a dictionary with key as code and title as value."""
         gt_list = self.get_ground_truth(patient_id)
 
         pred_codes, pred_title_map = self._build_prediction_maps(predicted_code_title_dict)
         parent_map = self._build_parent_match_map(pred_codes) if fuzzy_parent_match else {}
-        matched_gt_indices, matched_pred_codes = self._match_ground_truth(
+        matched_gt_indices, matched_pred_codes, parent_matches = self._match_ground_truth(
             gt_list,
             pred_codes,
             pred_title_map,
@@ -169,5 +199,6 @@ class Evaluator:
             "matches_count": tp_count,
             "missed": missed_gt,     # List of strings (Code or Title)
             "extra": extra_pred,     # List of codes
-            "gt_total": total_gt
+            "gt_total": total_gt,
+            "parent_matches": parent_matches,
         }

@@ -1,24 +1,27 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
+from typing import List
 from pypdf import PdfReader
 import re
 from src.rag_utils import create_rich_text
 from src.config import DATA_DIR
 
 
-def proccess_merged_dfs_for_indexing(merged_defs):
-    """Prepares the merged definitions DataFrame for indexing."""
+def proccess_merged_dfs_for_indexing(merged_defs: pd.DataFrame) -> pd.DataFrame:
+    """Prepare merged definitions for indexing."""
     merged_defs.rename(columns={'Definition': 'pdf_text'}, inplace=True)
     merged_defs['rag_content'] = merged_defs.apply(create_rich_text, axis=1)
 
     return merged_defs
 
 
-def enrich_ICF_vocab_with_ICF_manual(vocab_df, code_definitions_df, verbose=False):
-    """
-    Merges extracted ICF code definitions with WHO ICF Manual PDF definitions
-    """
+def enrich_ICF_vocab_with_ICF_manual(
+    vocab_df: pd.DataFrame,
+    code_definitions_df: pd.DataFrame,
+    verbose: bool = False,
+) -> pd.DataFrame:
+    """Merge extracted ICF code definitions with WHO ICF manual definitions."""
     # Merge extracted definitions with `vocab_df` and report missing descriptions
     # Normalize code keys (remove spaces, lowercase)
     code_definitions_df['Code'] = code_definitions_df['Code'].astype(str).str.replace(r"\s+", "", regex=True).str.lower()
@@ -62,12 +65,12 @@ def enrich_ICF_vocab_with_ICF_manual(vocab_df, code_definitions_df, verbose=Fals
 
 
 
-def join_buffer_text(buffer_text, join_with="\n"):
-    """Joins a list of strings with a specified separator."""
+def join_buffer_text(buffer_text: List[str], join_with: str = "\n") -> str:
+    """Join buffer text with a separator."""
     return join_with.join(buffer_text).strip()
 
 
-def extract_definitions_from_pdf(icf_pdf_file_name='ICF_WHO manual 1.pdf'):
+def extract_definitions_from_pdf(icf_pdf_file_name: str = "ICF_WHO manual 1.pdf") -> pd.DataFrame:
     """
     Scans the WHO ICF Manual (pages 53-219) for code definitions.
     
@@ -171,7 +174,7 @@ def extract_definitions_from_pdf(icf_pdf_file_name='ICF_WHO manual 1.pdf'):
     return code_definitions_df
 
 
-def load_ICF_vocab(vocab_file_name='ICF_Code_vocabulary.xlsx'):
+def load_ICF_vocab(vocab_file_name: str = "ICF_Code_vocabulary.xlsx") -> pd.DataFrame:
     """
     Parses the hierarchical Excel file into a flat, searchable format.
     """

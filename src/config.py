@@ -21,10 +21,10 @@ API_KEY_GOOGLE = os.getenv("GOOGLE_API_KEY")
 API_KEY = API_KEY_OPENAI
 
 
-# --- CACHING (Saves money during dev) ---
+# --- CACHING ---
 # Creates a local file to store LLM responses
 set_llm_cache(SQLiteCache(database_path=".langchain.db"))
 
-def get_llm(model=LLM_MODEL, temperature=0, api_key=API_KEY):
-    """Factory function to get the LLM instance"""
+def get_llm(model: str = LLM_MODEL, temperature: float = 0, api_key: str = API_KEY) -> ChatOpenAI:
+    """Factory to build the LLM client."""
     return ChatOpenAI(model=model, temperature=temperature, api_key=api_key)

@@ -20,8 +20,8 @@ from src.rag_utils import create_rich_text
 ProgressCallback = Callable[[str, int, int], None]
 
 
-def get_existing_icf_index():
-    """Loads an existing ICF Vector DB index if it exists."""
+def get_existing_icf_index() -> Optional[Chroma]:
+    """Load the existing ICF vector DB index if it exists."""
     if os.path.exists(RAG_DB_DIR) and os.path.isdir(RAG_DB_DIR):
         embedding_function = OpenAIEmbeddings(api_key=API_KEY, model=EMBEDDING_MODEL)
         vector_db = Chroma(persist_directory=RAG_DB_DIR, 
@@ -38,6 +38,7 @@ def ensure_merged_defs(
     manual_path: Path = DATA_DIR / "ICF_WHO manual 1.pdf",
     progress_callback: Optional[ProgressCallback] = None,
 ) -> Path:
+    """Create merged_defs.pkl from raw sources when missing."""
     if merged_path.exists():
         return merged_path
 
@@ -71,7 +72,8 @@ def ensure_merged_defs(
     return merged_path
 
 
-def build_icf_index(progress_callback: Optional[ProgressCallback] = None):
+def build_icf_index(progress_callback: Optional[ProgressCallback] = None) -> Chroma:
+    """Build or load the ICF vector DB index."""
     # Load your prepared definition file (from Notebook 1)
     # Assuming you saved the merged definitions to 'merged_defs.pkl'
     embedding_function = OpenAIEmbeddings(api_key=API_KEY, model=EMBEDDING_MODEL)
