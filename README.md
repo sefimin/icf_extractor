@@ -59,6 +59,8 @@ Notes
 poetry run streamlit run app.py
 ```
 
+**NOTE**: running the app for the first time invokes building the vector DB and might take a few minutes!
+
 - Smoke test (fast) - optional:
 In the UI, enable "Debug: limit number of queries" and set to 3,
 then run patient 1 to verify the pipeline works end-to-end.
